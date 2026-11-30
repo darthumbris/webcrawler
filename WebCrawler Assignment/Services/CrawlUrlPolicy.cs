@@ -31,4 +31,19 @@ public sealed class CrawlUrlPolicy
 
         return host;
     }
+
+    public static bool TryGetHttpUri(
+        string? value,
+        out Uri? uri)
+    {
+        if (!string.IsNullOrWhiteSpace(value) &&
+            Uri.TryCreate(value, UriKind.Absolute, out uri) &&
+            (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        {
+            return true;
+        }
+
+        uri = null;
+        return false;
+    }
 }

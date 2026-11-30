@@ -4,5 +4,5 @@ namespace WebCrawler.Services;
 
 public interface ICompanyChecker
 {
-    Task<CompanyCheckResult> CheckCompanyAsync(string domainUrl, SessionEntry session, CancellationToken cancellationToken);
+    Task<CompanyCheckResult> CheckCompanyAsync(Uri domainUrl, SessionEntry session, CancellationToken cancellationToken);
 }

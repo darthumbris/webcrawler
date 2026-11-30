@@ -12,5 +12,5 @@ public sealed record ExtractedPage(
 
 public interface IHTMLExtractor
 {
-    Task<ExtractedPage> Extract(Uri baseUri, ProcessResult requestResult);
+    ExtractedPage Extract(Uri baseUri, ProcessResult requestResult);
 }

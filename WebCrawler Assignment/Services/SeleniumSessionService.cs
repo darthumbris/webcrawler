@@ -283,6 +283,18 @@ public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDispos
         DisposeDriver(session.Driver);
     }
 
+    public void CompleteRequest(string uuid, bool abort)
+    {
+        if (abort)
+        {
+            AbortRequest(uuid);
+        }
+        else
+        {
+            EndRequest(uuid);
+        }
+    }
+
     public void Dispose()
     {
         List<SessionEntry> sessionsToClose;

@@ -5,7 +5,7 @@ namespace WebCrawler.Services;
 
 public class HtmlExtractor : IHTMLExtractor
 {
-    public async Task<ExtractedPage> Extract(Uri baseUri, ProcessResult requestResult)
+    public ExtractedPage Extract(Uri baseUri, ProcessResult requestResult)
     {
         var textContent = requestResult.TextContent ?? string.Empty;
         var cssContent = requestResult.CssContent ?? string.Empty;

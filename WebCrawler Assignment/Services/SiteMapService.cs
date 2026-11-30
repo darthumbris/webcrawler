@@ -176,11 +176,10 @@ public sealed class SiteMapService(HttpClient httpClient, IOptions<CrawlerSettin
         }
     }
 
-    public async Task<IEnumerable<FetchedSiteMap>> FetchSiteMapsAsync(string baseUrl, List<SiteMap> robotSiteMaps, CancellationToken cancellationToken)
+    public async Task<IEnumerable<FetchedSiteMap>> FetchSiteMapsAsync(Uri baseUri, List<SiteMap> robotSiteMaps, CancellationToken cancellationToken)
     {
-        Log.Information("Loading sitemap from: {Url}", baseUrl);
+        Log.Information("Loading sitemap from: {Url}", baseUri);
 
-        var baseUri = new Uri(baseUrl);
         var fetchedSiteMaps = new Dictionary<Uri, FetchedSiteMap>();
         var discoveredSitemapUrls = new HashSet<Uri>(LoadSiteMaps(baseUri, robotSiteMaps, cancellationToken));
         var sitemapUrls = new Stack<(Uri Url, int Depth)>(discoveredSitemapUrls.Select(url => (url, 0)));

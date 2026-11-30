@@ -48,7 +48,7 @@ public sealed class CrawlService : ICrawlService
         _robotsService = new(options);
     }
 
-    private async Task LoadSiteMaps(string url, CancellationToken cancellationToken)
+    private async Task LoadSiteMaps(Uri url, CancellationToken cancellationToken)
     {
         Log.Information("loading Sitemaps from robots.txt file");
         var sitemapFiles = await _siteMapService.FetchSiteMapsAsync(url, _robotsService.SiteMaps, cancellationToken);
@@ -85,7 +85,7 @@ public sealed class CrawlService : ICrawlService
         Log.Information("Added {Count} sitemap urls of total {Total} found to request queue for domain: {Url}", sitemapUrls, mapLinks.Count, url);
     }
 
-    public async Task<CrawlResult> CrawlAsync(string url, bool limitedCompanyCrawling, bool useSitemaps, SessionEntry session, CancellationToken cancellationToken)
+    public async Task<CrawlResult> CrawlAsync(Uri url, bool limitedCompanyCrawling, bool useSitemaps, SessionEntry session, CancellationToken cancellationToken)
     {
         _limitedCompanyCrawling = limitedCompanyCrawling;
 
@@ -101,13 +101,8 @@ public sealed class CrawlService : ICrawlService
         }
         try
         {
-            _baseUri = new Uri(url);
+            _baseUri = url;
             await _robotsService.LoadRobotTxt(url, _httpClient, cancellationToken);
-        }
-        catch (UriFormatException ex)
-        {
-            Log.Information(ex, "Domain url {Url} was not correct encountered exception", url);
-            return new CrawlResult([], [], [], [], [], []);
         }
         catch (InvalidOperationException ex)
         {
@@ -124,7 +119,7 @@ public sealed class CrawlService : ICrawlService
 
         if (useSitemaps)
         {
-            await LoadSiteMaps(_baseUri!.ToString(), cancellationToken);
+            await LoadSiteMaps(_baseUri!, cancellationToken);
         }
 
         _pageHandler = new SeleniumPageHandler(session.Driver, _requestProcessor.RequestOptions);
@@ -140,7 +135,7 @@ public sealed class CrawlService : ICrawlService
             {
                 if (!string.IsNullOrEmpty(requestResult.HtmlContent))
                 {
-                    var parsedContent = await _htmlExtractor.Extract(crawlState.Location, requestResult);
+                    var parsedContent = _htmlExtractor.Extract(crawlState.Location, requestResult);
                     AddResult(crawlState.Location, parsedContent);
                 }
                 else

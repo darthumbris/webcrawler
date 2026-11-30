@@ -22,5 +22,5 @@ public sealed class CrawlerSettings
     public string HubUrl { get; set; } = "http://localhost:4444/wd/hub";
 
     //set the user agent to a custom value to identify the crawler
-    public string UserAgent { get; set; } = "CoppermineCrawler";
+    public string UserAgent { get; set; } = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0 CoppermineCrawler/1.0";
 }

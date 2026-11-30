@@ -5,7 +5,7 @@ namespace WebCrawler.Services;
 public interface ICrawlService
 {
     Task<CrawlResult> CrawlAsync(
-        string url,
+        Uri url,
         bool limitedCompanyCrawling,
         bool useSitemaps,
         SessionEntry session,

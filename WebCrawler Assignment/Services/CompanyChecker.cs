@@ -20,7 +20,7 @@ public class CompanyChecker(IHttpClientFactory httpClientFactory, IOptions<Crawl
     private int _score = 0;
     private readonly List<string> _reasons = [];
 
-    public async Task<CompanyCheckResult> CheckCompanyAsync(string domainUrl, SessionEntry session, CancellationToken cancellationToken)
+    public async Task<CompanyCheckResult> CheckCompanyAsync(Uri domainUrl, SessionEntry session, CancellationToken cancellationToken)
     {
         Log.Information("Performing preliminary company check for: {Url}", domainUrl);
 
@@ -28,17 +28,12 @@ public class CompanyChecker(IHttpClientFactory httpClientFactory, IOptions<Crawl
 
         try
         {
-            _baseUri = new Uri(domainUrl);
+            _baseUri = domainUrl;
             await _robotsService.LoadRobotTxt(domainUrl, _httpClient, cancellationToken);
         }
         catch (InvalidDataException ex)
         {
             Log.Warning(ex, "robots.txt exceeded the maximum size of {Limit} bytes.", _crawlSettings.MaxRobotsBytes);
-            return new CompanyCheckResult(false, -5, [CompanyCheckReason.RobotException.ToString()]);
-        }
-        catch (UriFormatException ex)
-        {
-            Log.Information(ex, "Failed to check {Url}", domainUrl);
             return new CompanyCheckResult(false, -5, [CompanyCheckReason.RobotException.ToString()]);
         }
         catch (InvalidOperationException ex)

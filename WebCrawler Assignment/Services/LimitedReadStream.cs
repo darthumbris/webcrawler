@@ -1,5 +1,6 @@
 ﻿namespace WebCrawler.Services;
 
+//TODO Don't throw exception when reaching maxBytes just stop reading
 public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
 {
     private long _bytesRead;

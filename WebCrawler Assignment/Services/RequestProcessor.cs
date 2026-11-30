@@ -11,8 +11,8 @@ public class RequestProcessor(IOptions<RequestOptions> requestOptions)
 {
     private readonly ConcurrentQueue<Uri> _requestQueue = new();
     public readonly RequestOptions RequestOptions = requestOptions.Value;
-    private readonly string cssGetterScript = ReadEmbeddedScript("get_all_css.js");
-    private readonly string javascriptGetterScript = ReadEmbeddedScript("get_all_javascript.js");
+    private readonly string _cssGetterScript = ReadEmbeddedScript("get_all_css.js");
+    private readonly string _javascriptGetterScript = ReadEmbeddedScript("get_all_javascript.js");
     private int _pendingRequests;
 
     public int PendingRequests => Volatile.Read(ref _pendingRequests);
@@ -52,10 +52,10 @@ public class RequestProcessor(IOptions<RequestOptions> requestOptions)
 
         try
         {
-            var fetchedHtml = await pageHandler.FetchPageAsync(info.Location.ToString(), cancel);
+            var fetchedHtml = await pageHandler.FetchPageAsync(info.Location, cancel);
             var extractedText = pageHandler.ExecuteJavascript("return document.body.innerText;", cancel);
-            var extractedCss = pageHandler.ExecuteJavascript(cssGetterScript, cancel);
-            var extractedJavascript = pageHandler.ExecuteJavascript(javascriptGetterScript, cancel);
+            var extractedCss = pageHandler.ExecuteJavascript(_cssGetterScript, cancel);
+            var extractedJavascript = pageHandler.ExecuteJavascript(_javascriptGetterScript, cancel);
 
             info.Timer.Stop();
             info.Cancellation.ThrowIfCancellationRequested();

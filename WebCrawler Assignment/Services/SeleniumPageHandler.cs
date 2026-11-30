@@ -38,7 +38,7 @@ public sealed class SeleniumPageHandler(IWebDriver driver, RequestOptions option
         }
     }
 
-    public async Task<string> FetchPageAsync(string url, CancellationToken cancellationToken)
+    public async Task<string> FetchPageAsync(Uri url, CancellationToken cancellationToken)
     {
         try
         {

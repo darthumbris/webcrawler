@@ -158,9 +158,9 @@ public sealed class RobotsService(IOptions<CrawlerSettings> options)
     public bool HasRobotRules { get; private set; }
     public bool RobotFailure { get; private set; }
 
-    public async Task LoadRobotTxt(string url, HttpClient httpClient, CancellationToken cancellationToken)
+    public async Task LoadRobotTxt(Uri url, HttpClient httpClient, CancellationToken cancellationToken)
     {
-        var baseUri = new Uri(url);
+        var baseUri = url;
         var robotsUrl = new UriBuilder(baseUri)
         {
             Path = "/robots.txt",
