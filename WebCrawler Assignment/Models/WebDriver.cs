@@ -15,35 +15,6 @@ public enum BrowserType
 
 public class WebcrawlerDriver
 {
-    //Local
-    public static IWebDriver CreateGridInstance(BrowserType browserType)
-    {
-        IWebDriver driver;
-
-        switch (browserType)
-        {
-            case BrowserType.Chrome:
-                var chromeOptions = new ChromeOptions();
-                chromeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled");
-                driver = new ChromeDriver(chromeOptions);
-                break;
-            case BrowserType.Edge:
-                var edgeOptions = new EdgeOptions();
-                edgeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage");
-                driver = new EdgeDriver(edgeOptions);
-                break;
-            case BrowserType.Firefox:
-                var firefoxOptions = new FirefoxOptions();
-                firefoxOptions.AddArguments("--headless", "--width=1920", "--height=1080", "--disable-dev-shm-usage");
-                driver = new FirefoxDriver(firefoxOptions);
-                break;
-            default:
-                throw new ArgumentException($"Unsupported browser type: {browserType}");
-        }
-
-        return driver;
-    }
-
     private static ICapabilities GetCapabilities(BrowserType browserType)
     {
         switch (browserType)
@@ -53,10 +24,12 @@ public class WebcrawlerDriver
                 chromeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled");
                 chromeOptions.AddExcludedArgument("enable-automation");
                 chromeOptions.AddAdditionalChromeOption("useAutomationExtension", "False");
+                chromeOptions.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
                 return chromeOptions.ToCapabilities();
             case BrowserType.Edge:
                 EdgeOptions edgeOptions = new();
                 edgeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage");
+                edgeOptions.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
                 return edgeOptions.ToCapabilities();
             case BrowserType.Firefox:
                 FirefoxOptions firefoxOptions = new()
@@ -64,6 +37,7 @@ public class WebcrawlerDriver
                     PageLoadStrategy = PageLoadStrategy.Normal
                 };
                 firefoxOptions.AddArguments("--headless", "--width=1920", "--height=1080", "--disable-dev-shm-usage");
+                firefoxOptions.SetPreference("permissions.default.image", 2);
                 return firefoxOptions.ToCapabilities();
             default:
                 throw new ArgumentException($"Unsupported browser type: {browserType}");

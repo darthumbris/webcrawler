@@ -19,7 +19,6 @@ app.MapHealthEndpoints();
 app.Run();
 
 //TODO gebruik luna voor commits te doen
-//TODO make sure to disable image loading (might have to use proxy for that?)
 ///TODO maybe replace my own robots thingy for nuget library (same for sitemaps?)
 
 //TODO Voor selenium grid kijk ook naar de Distributed Mode

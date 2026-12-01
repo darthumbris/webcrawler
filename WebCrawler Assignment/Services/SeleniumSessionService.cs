@@ -173,11 +173,6 @@ public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDispos
         return OpenSession(type, () => WebcrawlerDriver.CreateGridInstance(type, _settings.HubUrl));
     }
 
-    public SessionOpenResponse OpenSessionLocal(BrowserType type)
-    {
-        return OpenSession(type, () => WebcrawlerDriver.CreateGridInstance(type));
-    }
-
     public SessionResponse CloseSession(string uuid)
     {
         Log.Information("Trying to close the session for uuid: {Uid}", uuid);
