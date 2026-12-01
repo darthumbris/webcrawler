@@ -4,6 +4,27 @@ using WebCrawler.Services;
 
 namespace WebCrawler.Endpoints;
 
+public static class SessionResponseHandler
+{
+    public static async Task<IResult> HandleSessionResponse(SessionResponse response, Func<Task<IResult>> resultFunction, string failMessage)
+    {
+        return response switch
+        {
+            SessionResponse.SessionCreatedSuccessfully => await resultFunction(),
+            SessionResponse.SessionLimitReached => TypedResults.Problem(title: "Session Limit Reached", statusCode: StatusCodes.Status503ServiceUnavailable),
+            SessionResponse.UnsupportedBrowserType => Results.BadRequest("Browsertype not supported"),
+            SessionResponse.SessionClosedSuccessfully => await resultFunction(),
+            SessionResponse.SessionNotFound => Results.NotFound("Session not found"),
+            SessionResponse.SessionRequestOngoing => Results.Conflict("This session is still processing a request."),
+            SessionResponse.GuidParseFailure => Results.BadRequest("The uuid was not valid"),
+            SessionResponse.SessionCreationFailure => Results.InternalServerError(failMessage),
+            SessionResponse.SessionCloseFailure => Results.InternalServerError(failMessage),
+            SessionResponse.SessionFound => await resultFunction(),
+            _ => Results.InternalServerError(failMessage),
+        };
+    }
+}
+
 public static class SessionEndpoint
 {
     private static void MapSessionOpenEndpoint(this IEndpointRouteBuilder endpoints)
@@ -12,13 +33,9 @@ public static class SessionEndpoint
         {
             var (uid, response) = sessions.OpenSessionRemote(request.BrowserType);
 
-            return response switch
-            {
-                SessionResponse.SessionCreatedSuccessfully => Results.Ok(new SessionOpenResult(uid!.ToString(), true)),
-                SessionResponse.SessionLimitReached => TypedResults.Problem(title: "Session Limit Reached", statusCode: StatusCodes.Status503ServiceUnavailable),
-                SessionResponse.UnsupportedBrowserType => Results.BadRequest("Browsertype not supported"),
-                _ => Results.InternalServerError($"Failed to open session: {response}"),
-            };
+            return SessionResponseHandler.HandleSessionResponse(response,
+                async () => Results.Ok(new SessionOpenResult(uid!.ToString() ?? string.Empty)),
+                $"Failed to open session: {response}");
         });
     }
 
@@ -29,14 +46,9 @@ public static class SessionEndpoint
             using (LogContext.PushProperty("SessionId", request.Uuid))
             {
                 var closeResponse = sessions.CloseSession(request.Uuid);
-                return closeResponse switch
-                {
-                    SessionResponse.SessionClosedSuccessfully => Results.Ok(new SessionCloseResult(true)),
-                    SessionResponse.SessionNotFound => Results.NotFound("Session not found"),
-                    SessionResponse.SessionRequestOngoing => Results.Conflict("This session is still processing a request."),
-                    SessionResponse.GuidParseFailure => Results.BadRequest("The uuid was not valid"),
-                    _ => Results.InternalServerError($"Failed to close session: {closeResponse}"),
-                };
+                return SessionResponseHandler.HandleSessionResponse(closeResponse,
+                    async () => Results.Ok(new SessionCloseResult(true)),
+                    $"Failed to close session: {closeResponse}");
             }
         });
     }

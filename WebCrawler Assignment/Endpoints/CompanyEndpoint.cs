@@ -24,29 +24,18 @@ public static class CompanyEndpoint
                 }
 
                 var (session, response) = sessions.BeginRequest(request.Uuid);
-                switch (response)
+                return await SessionResponseHandler.HandleSessionResponse(response, async () =>
                 {
-                    case SessionResponse.SessionFound:
-                        break;
-                    case SessionResponse.SessionNotFound:
-                        return Results.NotFound("Session not found");
-                    case SessionResponse.GuidParseFailure:
-                        return Results.BadRequest("The uuid is not valid.");
-                    case SessionResponse.SessionRequestOngoing:
-                        return Results.Conflict("This session is already processing a request.");
-                    default:
-                        return Results.InternalServerError($"Company request failed: {response}");
-                }
-
-                try
-                {
-                    var result = await companyChecker.CheckCompanyAsync(domainUri, session!, cancellationToken);
-                    return Results.Ok(result);
-                }
-                finally
-                {
-                    sessions.CompleteRequest(request.Uuid, cancellationToken.IsCancellationRequested || session?.DriverInvalidated == true);
-                }
+                    try
+                    {
+                        var result = await companyChecker.CheckCompanyAsync(domainUri, session!, cancellationToken);
+                        return Results.Ok(result);
+                    }
+                    finally
+                    {
+                        sessions.CompleteRequest(request.Uuid, cancellationToken.IsCancellationRequested || session?.DriverInvalidated == true);
+                    }
+                }, $"Company request failed: {response}");
             }
         });
 

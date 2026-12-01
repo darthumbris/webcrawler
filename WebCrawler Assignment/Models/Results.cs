@@ -33,11 +33,6 @@ public sealed record CompanyCheckResult
     List<string> Reasons
 );
 
-public sealed record SessionOpenResult(
-    string? Uuid,
-    bool Success
-);
+public sealed record SessionOpenResult(string Uuid);
 
-public sealed record SessionCloseResult(
-    bool Success
-);
+public sealed record SessionCloseResult(bool Success);
