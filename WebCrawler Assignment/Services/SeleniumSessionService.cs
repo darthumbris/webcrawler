@@ -170,7 +170,12 @@ public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDispos
 
     public SessionOpenResponse OpenSessionRemote(BrowserType type)
     {
-        return OpenSession(type, () => WebcrawlerDriver.CreateGridInstance(type, _settings.HubUrl));
+        return OpenSession(type, () => WebcrawlerDriver.CreateGridInstance(type, _settings.HubUrl, _settings.BlockImages));
+    }
+
+    public SessionOpenResponse OpenSessionLocal(BrowserType type)
+    {
+        return OpenSession(type, () => WebcrawlerDriver.CreateGridInstance(type, _settings.BlockImages));
     }
 
     public SessionResponse CloseSession(string uuid)

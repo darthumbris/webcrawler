@@ -14,6 +14,7 @@ public sealed class CrawlerSettings
     public int MaxSitemapDepth { get; set; } = 10;
     public TimeSpan PageLoadTimeOut { get; set; } = TimeSpan.FromSeconds(30);
     public TimeSpan SessionTimeOut { get; set; } = TimeSpan.FromMinutes(15);
+    public bool BlockImages { get; set; } = true;
 
     public int MaxChromeSessions { get; set; } = 5;
     public int MaxFirefoxSessions { get; set; } = 15;

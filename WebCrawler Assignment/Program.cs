@@ -17,8 +17,6 @@ app.MapSessionEndpoints();
 app.MapHealthEndpoints();
 
 app.Run();
-
-//TODO gebruik luna voor commits te doen
 ///TODO maybe replace my own robots thingy for nuget library (same for sitemaps?)
 
 //TODO Voor selenium grid kijk ook naar de Distributed Mode

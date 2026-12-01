@@ -15,39 +15,74 @@ public enum BrowserType
 
 public class WebcrawlerDriver
 {
-    private static ICapabilities GetCapabilities(BrowserType browserType)
+    private static ChromeOptions ConfigureChrome(bool blockImages)
     {
-        switch (browserType)
+        var options = new ChromeOptions();
+        options.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage");
+        options.AddExcludedArgument("enable-automation");
+        options.AddAdditionalChromeOption("useAutomationExtension", "False");
+        if (blockImages)
         {
-            case BrowserType.Chrome:
-                ChromeOptions chromeOptions = new();
-                chromeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled");
-                chromeOptions.AddExcludedArgument("enable-automation");
-                chromeOptions.AddAdditionalChromeOption("useAutomationExtension", "False");
-                chromeOptions.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
-                return chromeOptions.ToCapabilities();
-            case BrowserType.Edge:
-                EdgeOptions edgeOptions = new();
-                edgeOptions.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage");
-                edgeOptions.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
-                return edgeOptions.ToCapabilities();
-            case BrowserType.Firefox:
-                FirefoxOptions firefoxOptions = new()
-                {
-                    PageLoadStrategy = PageLoadStrategy.Normal
-                };
-                firefoxOptions.AddArguments("--headless", "--width=1920", "--height=1080", "--disable-dev-shm-usage");
-                firefoxOptions.SetPreference("permissions.default.image", 2);
-                return firefoxOptions.ToCapabilities();
-            default:
-                throw new ArgumentException($"Unsupported browser type: {browserType}");
+            options.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
         }
+        return options;
+    }
+
+    private static EdgeOptions ConfigureEdge(bool blockImages)
+    {
+        var options = new EdgeOptions();
+        options.AddArguments("--headless=new", "--window-size=1920,1080", "--no-sandbox", "--disable-dev-shm-usage");
+        options.AddExcludedArgument("enable-automation");
+        options.AddAdditionalEdgeOption("useAutomationExtension", "False");
+        if (blockImages)
+        {
+            options.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
+        }
+        return options;
+    }
+
+    private static FirefoxOptions ConfigureFirefox(bool blockImages)
+    {
+        FirefoxOptions options = new()
+        {
+            PageLoadStrategy = PageLoadStrategy.Normal
+        };
+        options.AddArguments("--headless", "--width=1920", "--height=1080", "--disable-dev-shm-usage");
+        if (blockImages)
+        {
+            options.SetPreference("permissions.default.image", 2);
+        }
+        return options;
+    }
+
+    //Local
+    public static IWebDriver CreateGridInstance(BrowserType browserType, bool blockImages)
+    {
+        IWebDriver driver = browserType switch
+        {
+            BrowserType.Chrome => new ChromeDriver(ConfigureChrome(blockImages)),
+            BrowserType.Edge => new EdgeDriver(ConfigureEdge(blockImages)),
+            BrowserType.Firefox => new FirefoxDriver(ConfigureFirefox(blockImages)),
+            _ => throw new ArgumentException($"Unsupported browser type: {browserType}"),
+        };
+        return driver;
+    }
+
+    private static ICapabilities GetCapabilities(BrowserType browserType, bool blockImages)
+    {
+        return browserType switch
+        {
+            BrowserType.Chrome => ConfigureChrome(blockImages).ToCapabilities(),
+            BrowserType.Edge => ConfigureEdge(blockImages).ToCapabilities(),
+            BrowserType.Firefox => ConfigureFirefox(blockImages).ToCapabilities(),
+            _ => throw new ArgumentException($"Unsupported browser type: {browserType}"),
+        };
     }
 
     //Using the GridHub
-    public static IWebDriver CreateGridInstance(BrowserType browserType, string gridUrl)
+    public static IWebDriver CreateGridInstance(BrowserType browserType, string gridUrl, bool blockImages)
     {
-        IWebDriver driver = CreateWebDriver(gridUrl, GetCapabilities(browserType));
+        IWebDriver driver = CreateWebDriver(gridUrl, GetCapabilities(browserType, blockImages));
 
         return driver;
     }
