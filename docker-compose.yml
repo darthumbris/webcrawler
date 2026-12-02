@@ -1,4 +1,30 @@
+volumes:
+  mitmproxy-data:
+  selenium-ca:
+
 services:
+  proxy-init:
+    image: mitmproxy/mitmproxy:latest
+    user: root
+    entrypoint: [ "/bin/sh", "/init-ca.sh" ]
+    volumes:
+      - ./Proxy/init-ca.sh:/init-ca.sh
+      - mitmproxy-data:/home/mitmproxy/.mitmproxy
+      - selenium-ca:/shared-ca
+
+  image-proxy:
+    image: mitmproxy/mitmproxy:latest
+    command: >
+      mitmdump --mode regular@8080 --set block_global=false -s /addons/block_images.py
+    volumes:
+      - ./Proxy:/addons
+      - mitmproxy-data:/home/mitmproxy/.mitmproxy
+    expose:
+      - "8080"
+    depends_on:
+      proxy-init:
+        condition: service_completed_successfully
+
   webcrawler:
     build:
       context: .
@@ -8,7 +34,10 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:8080
       Crawler__HubUrl: http://selenium-hub:4444
+      Crawler__ProxyUrl: http://image-proxy:8080
     depends_on:
+      image-proxy:
+        condition: service_started
       selenium-hub:
         condition: service_started
     healthcheck:
@@ -18,45 +47,66 @@ services:
       retries: 10
       start_period: 20s
   chrome:
-    image: selenium/node-chrome:latest
+    build:
+      context: .
+      dockerfile: Selenium/Chrome/Dockerfile
     volumes:
       - /dev/shm:/dev/shm
+      - selenium-ca:/shared-ca
     depends_on:
-      - selenium-hub
+      proxy-init:
+        condition: service_completed_successfully
+      selenium-hub:
+        condition: service_started
     environment:
       - SE_EVENT_BUS_HOST=selenium-hub
       - SE_EVENT_BUS_PUBLISH_PORT=4442
       - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
       - SE_NODE_MAX_SESSIONS=5
+      - SE_VIDEO_READY_ENABLED=false
     ports:
       - "6900:5900"
 
   edge:
-    image: selenium/node-edge:latest
+    build:
+      context: .
+      dockerfile: Selenium/Edge/Dockerfile
     volumes:
       - /dev/shm:/dev/shm
+      - selenium-ca:/shared-ca
     depends_on:
-      - selenium-hub
+      proxy-init:
+        condition: service_completed_successfully
+      selenium-hub:
+        condition: service_started
     environment:
       - SE_EVENT_BUS_HOST=selenium-hub
       - SE_EVENT_BUS_PUBLISH_PORT=4442
       - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
       - SE_NODE_MAX_SESSIONS=5
+      - SE_VIDEO_READY_ENABLED=false
     ports:
       - "6901:5900"
 
   firefox:
-    image: selenium/node-firefox:latest
+    build:
+      context: .
+      dockerfile: Selenium/Firefox/Dockerfile
     volumes:
       - /dev/shm:/dev/shm
+      - selenium-ca:/shared-ca
     depends_on:
-      - selenium-hub
+      proxy-init:
+        condition: service_completed_successfully
+      selenium-hub:
+        condition: service_started
     environment:
       - SE_EVENT_BUS_HOST=selenium-hub
       - SE_EVENT_BUS_PUBLISH_PORT=4442
       - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
       - SE_NODE_MAX_SESSIONS=15
       - SE_NODE_SESSION_TIMEOUT=120
+      - SE_VIDEO_READY_ENABLED=false
     ports:
       - "6902:5900"
 
