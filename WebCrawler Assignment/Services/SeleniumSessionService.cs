@@ -23,6 +23,7 @@ public enum SessionResponse
     UnsupportedBrowserType,
 }
 
+//TODO check if using Semaphore is better than Atomic lock
 public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDisposable
 {
     private readonly Dictionary<Guid, SessionEntry> _sessions = [];

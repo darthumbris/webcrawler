@@ -164,11 +164,6 @@ public sealed class SiteMapService(HttpClient httpClient, IOptions<CrawlerSettin
             Log.Information("Request was cancelled stopping fetching sitemap");
             throw;
         }
-        catch (InvalidDataException)
-        {
-            Log.Information("Sitemap {Url} exceeded size limit.", sitemapUrl);
-            return null;
-        }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load sitemap from {Url}", sitemapUrl);

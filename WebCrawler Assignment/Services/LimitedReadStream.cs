@@ -1,6 +1,5 @@
 ﻿namespace WebCrawler.Services;
 
-//TODO Don't throw exception when reaching maxBytes just stop reading
 public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
 {
     private long _bytesRead;
@@ -25,12 +24,10 @@ public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
             throw new ArgumentException(
                 "The offset and count exceed the buffer bounds.");
         }
-        if (count == 0)
+        if (count == 0 || !EnsureCanReadMore())
         {
             return 0;
         }
-
-        EnsureCanReadMore();
 
         var allowedLength = (int)Math.Min(count, maxBytes - _bytesRead);
         var bytesRead = inner.Read(buffer, offset, allowedLength);
@@ -41,11 +38,10 @@ public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
 
     public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken)
     {
-        if (buffer.Length == 0)
+        if (buffer.Length == 0 || !EnsureCanReadMore())
         {
             return 0;
         }
-        EnsureCanReadMore();
         var allowedLength = (int)Math.Min(buffer.Length, maxBytes - _bytesRead);
 
         var bytesRead = await inner.ReadAsync(buffer[..allowedLength], cancellationToken);
@@ -64,12 +60,10 @@ public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
             throw new ArgumentException(
                 "The offset and count exceed the buffer bounds.");
         }
-        if (count == 0)
+        if (count == 0 || !EnsureCanReadMore())
         {
             return 0;
         }
-
-        EnsureCanReadMore();
 
         var allowedLength = (int)Math.Min(
             count,
@@ -81,13 +75,9 @@ public sealed class LimitedReadStream(Stream inner, long maxBytes) : Stream
         return bytesRead;
     }
 
-    private void EnsureCanReadMore()
+    private bool EnsureCanReadMore()
     {
-        if (_bytesRead >= maxBytes)
-        {
-            throw new InvalidDataException(
-                $"The decompressed sitemap exceeded the maximum size of {maxBytes} bytes.");
-        }
+        return _bytesRead < maxBytes;
     }
 
     protected override void Dispose(bool disposing)

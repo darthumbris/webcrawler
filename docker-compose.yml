@@ -4,7 +4,7 @@ volumes:
 
 services:
   proxy-init:
-    image: mitmproxy/mitmproxy:latest
+    image: mitmproxy/mitmproxy:12.3.1
     user: root
     entrypoint: [ "/bin/sh", "/init-ca.sh" ]
     volumes:
@@ -13,7 +13,7 @@ services:
       - selenium-ca:/shared-ca
 
   image-proxy:
-    image: mitmproxy/mitmproxy:latest
+    image: mitmproxy/mitmproxy:12.3.1
     command: >
       mitmdump --mode regular@8080 --set block_global=false -s /addons/block_images.py
     volumes:
@@ -111,7 +111,7 @@ services:
       - "6902:5900"
 
   selenium-hub:
-    image: selenium/hub:latest
+    image: selenium/hub:4.54.0
     container_name: selenium-hub
     ports:
       - "4442:4442"

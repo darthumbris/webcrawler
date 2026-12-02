@@ -7,6 +7,7 @@ using WebCrawler.Models;
 
 namespace WebCrawler.Services;
 
+//TODO check if the whole Volatile PendingRequests is even needed?
 public class RequestProcessor(IOptions<RequestOptions> requestOptions)
 {
     private readonly ConcurrentQueue<Uri> _requestQueue = new();

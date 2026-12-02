@@ -1,4 +1,4 @@
-FROM selenium/node-firefox:latest
+FROM selenium/node-firefox:4.54.0
 
 USER root
 

@@ -31,11 +31,6 @@ public class CompanyChecker(IHttpClientFactory httpClientFactory, IOptions<Crawl
             _baseUri = domainUrl;
             await _robotsService.LoadRobotTxt(domainUrl, _httpClient, cancellationToken);
         }
-        catch (InvalidDataException ex)
-        {
-            Log.Warning(ex, "robots.txt exceeded the maximum size of {Limit} bytes.", _crawlSettings.MaxRobotsBytes);
-            return new CompanyCheckResult(false, -5, [CompanyCheckReason.RobotException.ToString()]);
-        }
         catch (InvalidOperationException ex)
         {
             Log.Information(ex, "Failed to load robot.txt");

@@ -1,4 +1,4 @@
-FROM selenium/node-edge:latest
+FROM selenium/node-edge:4.54.0
 
 USER root
 
