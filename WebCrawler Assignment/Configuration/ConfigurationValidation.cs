@@ -25,8 +25,7 @@ public static class ConfigurationValidation
         .Validate(settings => settings.SessionTimeOut > TimeSpan.Zero, "SessionTimeOut must be greater than zero.")
         .Validate(settings => Uri.TryCreate(settings.HubUrl, UriKind.Absolute, out var hubUri) &&
             (hubUri.Scheme == Uri.UriSchemeHttp || hubUri.Scheme == Uri.UriSchemeHttps), "HubUrl must be a valid HTTP or HTTPS Url.")
-        .Validate(settings => Uri.TryCreate(settings.ProxyUrl, UriKind.Absolute, out var proxyUri) &&
-            (proxyUri.Scheme == Uri.UriSchemeHttp || proxyUri.Scheme == Uri.UriSchemeHttps), "ProxyUrl must be a valid HTTP or HTTPS Url.")
+        .Validate(settings => Uri.TryCreate(settings.ProxyUrl, UriKind.Absolute, out var proxyUri), "ProxyUrl must be a valid Url.")
         .Validate(settings => !string.IsNullOrEmpty(settings.UserAgent), "UserAgent can't be empty.")
         .ValidateOnStart();
 

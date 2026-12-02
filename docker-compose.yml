@@ -34,7 +34,7 @@ services:
     environment:
       ASPNETCORE_URLS: http://+:8080
       Crawler__HubUrl: http://selenium-hub:4444
-      Crawler__ProxyUrl: http://image-proxy:8080
+      Crawler__ProxyUrl: image-proxy:8080
     depends_on:
       image-proxy:
         condition: service_started
