@@ -214,7 +214,7 @@ public sealed class CrawlService : ICrawlService
         }.Uri;
     }
 
-    public bool AddRequest(Uri url, bool isRetrying = false)
+    private bool AddRequest(Uri url, bool isRetrying = false)
     {
         url = StripFragmentUri(url);
 
@@ -259,12 +259,12 @@ public sealed class CrawlService : ICrawlService
         }
     }
 
-    public void AddResult(ExtractedPage page)
+    private void AddResult(ExtractedPage page)
     {
         _fetchedPages.Add(page);
     }
 
-    public void AddResult(Uri url, ExtractedPage content)
+    private void AddResult(Uri url, ExtractedPage content)
     {
         if (_crawlStates.TryGetValue(url, out var _))
         {
@@ -298,7 +298,7 @@ public sealed class CrawlService : ICrawlService
         }
     }
 
-    public async Task<IEnumerable<ExtractedPage>> ProcessAsync(Func<ProcessResult, CrawlUrlState, Task> responseHandler, TimeSpan delay, CancellationToken cancellation = default)
+    private async Task<IEnumerable<ExtractedPage>> ProcessAsync(Func<ProcessResult, CrawlUrlState, Task> responseHandler, TimeSpan delay, CancellationToken cancellation = default)
     {
         await _requestProcessor.ProcessAsync(
             async (processResult) =>

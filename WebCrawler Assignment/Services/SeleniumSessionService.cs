@@ -23,7 +23,6 @@ public enum SessionResponse
     UnsupportedBrowserType,
 }
 
-//TODO check if using Semaphore is better than Atomic lock
 public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDisposable
 {
     private readonly Dictionary<Guid, SessionEntry> _sessions = [];
@@ -46,14 +45,16 @@ public class SeleniumSessionService(IOptions<CrawlerSettings> options) : IDispos
         {
             var cutoff = DateTimeOffset.UtcNow - _settings.SessionTimeOut;
 
-            foreach (var sessionPair in _sessions)
-            {
-                var session = sessionPair.Value;
+            var expiredIds = _sessions.Where(pair => pair.Value.LastActivity <= cutoff && !pair.Value.RequestOnGoing)
+                .Select(pair => pair.Key)
+                .ToList();
 
-                if (session.LastActivity <= cutoff && !session.RequestOnGoing && _sessions.Remove(sessionPair.Key, out var removedSession))
+            foreach (var id in expiredIds)
+            {
+                if (_sessions.Remove(id, out var removedSession))
                 {
                     _activeSessions[removedSession.BrowserType]--;
-                    expiredSessions.Add((sessionPair.Key, removedSession));
+                    expiredSessions.Add((id, removedSession));
                 }
             }
         }

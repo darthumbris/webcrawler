@@ -1,6 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
 using Serilog;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using WebCrawler.Configuration;
 using WebCrawler.Models;
@@ -10,13 +9,11 @@ namespace WebCrawler.Services;
 //TODO check if the whole Volatile PendingRequests is even needed?
 public class RequestProcessor(IOptions<RequestOptions> requestOptions)
 {
-    private readonly ConcurrentQueue<Uri> _requestQueue = new();
+    private readonly Queue<Uri> _requestQueue = new();
     public readonly RequestOptions RequestOptions = requestOptions.Value;
     private readonly string _cssGetterScript = ReadEmbeddedScript("get_all_css.js");
     private readonly string _javascriptGetterScript = ReadEmbeddedScript("get_all_javascript.js");
-    private int _pendingRequests;
-
-    public int PendingRequests => Volatile.Read(ref _pendingRequests);
+    public int PendingRequests;
 
     private static string ReadEmbeddedScript(string fileName)
     {
@@ -33,7 +30,7 @@ public class RequestProcessor(IOptions<RequestOptions> requestOptions)
 
     public void AddRequest(Uri uri)
     {
-        Interlocked.Increment(ref _pendingRequests);
+        PendingRequests++;
         _requestQueue.Enqueue(uri);
     }
 
@@ -129,7 +126,7 @@ public class RequestProcessor(IOptions<RequestOptions> requestOptions)
         var randomOffset = new Random();
         var requestsHandled = 0;
 
-        while (!_requestQueue.IsEmpty)
+        while (_requestQueue.Count > 0)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (_requestQueue.TryDequeue(out var url))
@@ -154,7 +151,7 @@ public class RequestProcessor(IOptions<RequestOptions> requestOptions)
                 }
                 finally
                 {
-                    Interlocked.Decrement(ref _pendingRequests);
+                    PendingRequests--;
                 }
             }
         }
